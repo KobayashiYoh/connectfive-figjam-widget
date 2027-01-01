@@ -12,7 +12,7 @@ https://www.figma.com/community/widget/1410322967944300600
 
 ### Pre-requisites
 
-- [Node.js](https://nodejs.org) – v20
+- [Node.js](https://nodejs.org) – v22 or later
 - [Figma desktop app](https://figma.com/downloads/)
 
 ### Build the widget
