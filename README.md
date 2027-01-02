@@ -37,6 +37,15 @@ $ npm run watch
 $ npm run test:run
 ```
 
+The Rust version of the game logic is in `packages/connectfive-core-rs`. The widget does not use it yet.
+
+```
+$ cargo test --manifest-path packages/connectfive-core-rs/Cargo.toml
+$ npm run test:parity
+```
+
+`test:parity` checks that it returns the same results as the TypeScript version.
+
 ### Install the widget
 
 1. In the Figma desktop app, open a FigJam document.
