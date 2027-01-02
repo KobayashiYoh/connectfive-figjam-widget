@@ -31,6 +31,10 @@ To watch for code changes and rebuild the widget automatically:
 $ npm run watch
 ```
 
+### Change the background
+
+`src/images/game-room.jpg` holds the tatami, the board, the cushions and the bowls as one image, because shadows and complex SVGs are slow in FigJam. Edit `assets/game-room.svg` and export it as a JPEG 1500 px wide.
+
 ### Run the tests
 
 ```
