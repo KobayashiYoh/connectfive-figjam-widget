@@ -37,6 +37,19 @@ export const isNotEmpty = (status: TileStatus): boolean =>
   status !== TileStatus.Empty;
 
 /**
+ * Checks if any stone has been placed.
+ *
+ * @param statuses - 2D array representing the board's tile statuses
+ * @returns `true` if at least one stone is on the board
+ */
+export const hasAnyStone = (statuses: TileStatus[][]): boolean =>
+  statuses.some((row) =>
+    row.some(
+      (status) => status === TileStatus.Black || status === TileStatus.White
+    )
+  );
+
+/**
  * Determines if all tiles are filled.
  *
  * @param statuses - 2D array representing the board's tile statuses

@@ -2,6 +2,7 @@
 
 import { useGame } from "../hooks/useGame";
 import { Board } from "./Board";
+import { GameModeSelector } from "./GameModeSelector";
 import { PlayerBoard } from "./PlayerBoard";
 
 const { widget } = figma;
@@ -9,11 +10,14 @@ const { AutoLayout, Text } = widget;
 
 export const GameScreen = () => {
   const {
+    gameMode,
+    isGameStarted,
     blackResultText,
     whiteResultText,
     isBlackTurn,
     isGameOver,
     resetGame,
+    setGameMode,
   } = useGame();
 
   const continueButtonHeight = 48;
@@ -37,7 +41,13 @@ export const GameScreen = () => {
         verticalAlignItems="center"
         spacing={16}
       >
-        {isGameOver ? (
+        {!isGameStarted ? (
+          <GameModeSelector
+            gameMode={gameMode}
+            height={continueButtonHeight}
+            onSelect={setGameMode}
+          />
+        ) : isGameOver ? (
           <AutoLayout
             onClick={resetGame}
             horizontalAlignItems="center"
@@ -56,7 +66,7 @@ export const GameScreen = () => {
       </AutoLayout>
       <PlayerBoard
         resultText={whiteResultText}
-        playerName="Player2"
+        playerName={gameMode === "cpu" ? "CPU" : "Player2"}
         isBlack={false}
         isCurrentTurn={!isBlackTurn}
       />

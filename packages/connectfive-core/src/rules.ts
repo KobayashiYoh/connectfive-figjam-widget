@@ -2,6 +2,13 @@ import { areAllTilesFilled } from "./board";
 import { winLength } from "./constants";
 import { type GameResult, TileStatus } from "./types";
 
+export const directions = [
+  { x: 1, y: 0 }, // Horizontal
+  { x: 0, y: 1 }, // Vertical
+  { x: 1, y: 1 }, // Diagonal (top-left to bottom-right)
+  { x: 1, y: -1 }, // Diagonal (top-right to bottom-left)
+];
+
 /**
  * Gets the status of the current turn.
  *
@@ -71,13 +78,6 @@ export const checkWin = (
   colIndex: number,
   tileStatus: TileStatus
 ): boolean => {
-  const directions = [
-    { x: 1, y: 0 }, // Horizontal
-    { x: 0, y: 1 }, // Vertical
-    { x: 1, y: 1 }, // Diagonal (top-left to bottom-right)
-    { x: 1, y: -1 }, // Diagonal (top-right to bottom-left)
-  ];
-
   return directions.some((direction) =>
     checkDirection(tileStatuses, rowIndex, colIndex, tileStatus, direction)
   );
