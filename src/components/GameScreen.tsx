@@ -106,7 +106,7 @@ export const GameScreen = () => {
       );
     }
     if (seatBeingFreed) {
-      const { text } = fitText(getSeatName(seatBeingFreed), 18, 210);
+      const { text } = fitText(getSeatName(seatBeingFreed), 18, 205, 1);
       return (
         <PromptPanel
           centerY={PROMPT_BOTTOM_Y}

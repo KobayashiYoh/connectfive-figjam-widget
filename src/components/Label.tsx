@@ -35,6 +35,7 @@ export const Label = ({
       lineHeight={lineHeight}
       horizontalAlignText={align}
       verticalAlignText="center"
+      truncate={1}
       fontSize={fontSize}
       {...textProps}
     >

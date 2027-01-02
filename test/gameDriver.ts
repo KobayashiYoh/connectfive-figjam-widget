@@ -1,31 +1,33 @@
-import { getText, mountWidget } from "./widgetMock";
+import { getText, mountWidget, switchUser, type TestUser } from "./widgetMock";
 
 export type Cell = [rowIndex: number, colIndex: number];
 export type Stone = "black" | "white";
 
 const boardSize = 15;
+const playerNames = { black: "Black player", white: "White player" };
+const stoneNames = { black: "Black stone", white: "White stone" };
 const stones: Stone[] = ["black", "white"];
 
 /** Keeps the names and wording of the UI in one place, so that a redesign only needs changes here. */
-export const startGame = async (savedState?: Record<string, unknown>) => {
+export const startWidget = async (savedState?: Record<string, unknown>) => {
   const widget = await mountWidget(savedState);
 
-  const getTile = ([row, col]: Cell) => widget.getByName(`tile-${row}-${col}`);
+  const getTile = ([row, col]: Cell) => widget.getByName(`Tile ${row}-${col}`);
 
   const getStone = (cell: Cell): Stone | null => {
     const tile = getTile(cell);
     return (
       stones.find(
-        (stone) => widget.findAllByName(`stone-${stone}`, tile).length > 0
+        (stone) => widget.findAllByName(stoneNames[stone], tile).length > 0
       ) ?? null
     );
   };
 
-  const getStones = (stone: Stone): Cell[] => {
+  const getCells = (isIncluded: (cell: Cell) => boolean): Cell[] => {
     const cells: Cell[] = [];
     for (let row = 1; row <= boardSize; row++) {
       for (let col = 1; col <= boardSize; col++) {
-        if (getStone([row, col]) === stone) {
+        if (isIncluded([row, col])) {
           cells.push([row, col]);
         }
       }
@@ -33,25 +35,43 @@ export const startGame = async (savedState?: Record<string, unknown>) => {
     return cells;
   };
 
-  const getPlayerText = (stone: Stone) =>
-    getText(widget.getByName(`player-${stone}`));
+  const getMarked = (name: string) =>
+    getCells((cell) => widget.findAllByName(name, getTile(cell)).length > 0);
 
-  const play = async (...cells: Cell[]) => {
-    for (const cell of cells) {
-      await widget.click(getTile(cell));
-    }
-  };
+  const getPlayer = (stone: Stone) => widget.getByName(playerNames[stone]);
+  const getPlayerText = (stone: Stone) => getText(getPlayer(stone));
+  const getPanelText = (name: string) =>
+    widget.findAllByName(name).map(getText).join("");
 
   return {
-    play,
+    state: widget.state,
     getStone,
-    getStones,
+    getStones: (stone: Stone) => getCells((cell) => getStone(cell) === stone),
+    getLastMove: () => getMarked("Last move"),
+    getWinningStones: () => getMarked("Winning stone"),
+    getPlayer,
     getPlayerText,
-    isTurnOf: (stone: Stone) => getPlayerText(stone).includes("Your turn"),
-    canSelectMode: () => widget.findText("vs CPU") !== undefined,
-    selectCpuMode: () => widget.clickText("vs CPU"),
-    selectTwoPlayerMode: () => widget.clickText("2 Players"),
-    canContinue: () => widget.findText("Continue") !== undefined,
-    continueGame: () => widget.clickText("Continue"),
+    getPhotos: (stone: Stone) =>
+      widget.findAllByName("Photo", getPlayer(stone)).map((n) => n.props.src),
+    getInitials: (stone: Stone) =>
+      widget.findAllByName("Initial", getPlayer(stone)).map(getText),
+    isTurnOf: (stone: Stone) =>
+      /To move|Thinking…/.test(getPlayerText(stone)),
+    getPrompt: () => getPanelText("Prompt"),
+    getResult: () => getPanelText("Result"),
+    getTile,
+    clickTile: (cell: Cell) => widget.click(getTile(cell)),
+    clickPlayer: (stone: Stone) => widget.click(getPlayer(stone)),
+    clickButton: widget.clickText,
+    sitAs: (user: TestUser | null, stone: Stone) => {
+      switchUser(user);
+      return widget.click(getPlayer(stone));
+    },
+    moveAs: (user: TestUser | null, cell: Cell) => {
+      switchUser(user);
+      return widget.click(getTile(cell));
+    },
   };
 };
+
+export type Game = Awaited<ReturnType<typeof startWidget>>;

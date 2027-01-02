@@ -89,6 +89,8 @@ export const Avatar = ({ seat, x, y, size }: AvatarProps) => {
         <Image
           name="Photo"
           positioning="absolute"
+          x={0}
+          y={0}
           src={seat.photoUrl}
           width={size}
           height={size}

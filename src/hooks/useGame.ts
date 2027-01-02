@@ -8,7 +8,6 @@ import {
   createRevision,
   fromPublishedGame,
   type Game,
-  getOpponent,
   playMove,
   type StoneStatus,
 } from "../game";
@@ -83,11 +82,7 @@ export const useGame = () => {
 
   const playIfCpuTurn = async (currentGame: Game, currentSeats: Seats) => {
     const { turn } = currentGame;
-    if (
-      turn !== null &&
-      currentSeats[turn]?.type === "Cpu" &&
-      currentSeats[getOpponent(turn)] !== null
-    ) {
+    if (turn !== null && currentSeats[turn]?.type === "Cpu") {
       await playCpuTurn(currentGame, turn);
     }
   };
@@ -99,7 +94,6 @@ export const useGame = () => {
         setSeat[stone]((currentSeat) => currentSeat ?? newSeat);
       }
     }
-    setGame(game);
     await playIfCpuTurn(game, { ...seats, ...newSeats });
   };
 

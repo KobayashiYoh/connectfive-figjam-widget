@@ -106,7 +106,9 @@ export const ResultPanel = ({
   description,
   buttons,
 }: ResultPanelProps) => {
-  const winnerName = winnerSeat === null ? winnerLabel : getSeatName(winnerSeat);
+  const winnerName =
+    winnerSeat === null ? winnerLabel : getSeatName(winnerSeat);
+  const title = fitText(winnerName ?? "Draw", 31, 250);
   const buttonWidths = buttons.length > 1 ? [124, 172] : [172];
   const contentWidth = buttonWidths.reduce((sum, width) => sum + width + 12, -12);
   const contentX =
@@ -144,12 +146,10 @@ export const ResultPanel = ({
         y={34}
         fill={COLOR.ink}
         fontFamily={NAME_FONT}
-        fontSize={31}
+        fontSize={title.fontSize}
         fontWeight={800}
       >
-        {winnerName === null
-          ? "Draw"
-          : `${fitText(winnerName, 31, 330).text} wins`}
+        {winnerName === null ? title.text : `${title.text} wins`}
       </Label>
       <Label
         {...textPosition}
