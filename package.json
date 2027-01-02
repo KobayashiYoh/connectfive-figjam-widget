@@ -32,6 +32,7 @@
     "containsWidget": true,
     "id": "1410322967944300600",
     "documentAccess": "dynamic-page",
+    "permissions": ["currentuser"],
     "networkAccess": {
       "allowedDomains": ["none"]
     },

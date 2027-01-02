@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+
 type Props = Record<string, unknown> & {
   name?: string;
   onClick?: (event?: unknown) => unknown;
@@ -16,6 +18,21 @@ type SyncedState = Record<string, unknown>;
 let registeredComponent: Component | null = null;
 let activeState: SyncedState | null = null;
 let isRendering = false;
+let currentUser: TestUser | null = null;
+
+export interface TestUser {
+  id: string | null;
+  name: string;
+  photoUrl: string | null;
+  color: string;
+  sessionId: number;
+}
+
+export const notify = vi.fn();
+
+export const switchUser = (user: TestUser | null) => {
+  currentUser = user;
+};
 
 const toJson = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 
@@ -71,6 +88,13 @@ const useSyncedState = (key: string, defaultValue: unknown) => {
 
 Object.assign(globalThis, {
   figma: {
+    get currentUser() {
+      if (isRendering) {
+        throw new Error("figma.currentUser cannot be read while rendering");
+      }
+      return currentUser;
+    },
+    notify,
     widget: {
       h,
       register: (component: Component) => {
@@ -96,6 +120,7 @@ const getDescendants = (node: WidgetNode): WidgetNode[] =>
 export const getText = (node: WidgetNode): string =>
   node.children
     .map((child) => (typeof child === "string" ? child : getText(child)))
+    .filter((text) => text !== "")
     .join(" ")
     .trim();
 
@@ -150,5 +175,5 @@ export const mountWidget = async (initialState: SyncedState = {}) => {
     await click(node);
   };
 
-  return { click, clickText, findAllByName, findText, getByName };
+  return { state, click, clickText, findAllByName, findText, getByName };
 };

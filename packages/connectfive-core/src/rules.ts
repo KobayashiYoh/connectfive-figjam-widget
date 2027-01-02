@@ -1,6 +1,6 @@
 import { areAllTilesFilled } from "./board";
 import { winLength } from "./constants";
-import { type GameResult, TileStatus } from "./types";
+import { type GameResult, type Position, TileStatus } from "./types";
 
 export const directions = [
   { x: 1, y: 0 }, // Horizontal
@@ -19,48 +19,50 @@ export const currentTurnStatus = (isBlackTurn: boolean): TileStatus =>
   isBlackTurn ? TileStatus.Black : TileStatus.White;
 
 /**
- * Checks if there is a consecutive sequence of the same tile in the specified direction.
+ * Collects the consecutive tiles with the given status next to a tile, in one direction.
+ */
+const collectLine = (
+  tileStatuses: TileStatus[][],
+  position: Position,
+  tileStatus: TileStatus,
+  rowStep: number,
+  colStep: number
+): Position[] => {
+  const line: Position[] = [];
+  let rowIndex = position.rowIndex + rowStep;
+  let colIndex = position.colIndex + colStep;
+  while (tileStatuses[rowIndex]?.[colIndex] === tileStatus) {
+    line.push({ rowIndex, colIndex });
+    rowIndex += rowStep;
+    colIndex += colStep;
+  }
+  return line;
+};
+
+/**
+ * Finds the tiles of every winning line through the specified tile.
  *
  * @param tileStatuses - 2D array representing the board's tile statuses
  * @param rowIndex - Row index of the tile to check
  * @param colIndex - Column index of the tile to check
  * @param tileStatus - The status of the tile to check (black or white)
- * @param direction - The direction to check (x, y displacement)
- * @returns `true` if there is a consecutive sequence of the same tile
+ * @returns Positions including the specified tile, or an empty array if there is no winning line
  */
-const checkDirection = (
+export const findWinningTiles = (
   tileStatuses: TileStatus[][],
   rowIndex: number,
   colIndex: number,
-  tileStatus: TileStatus,
-  direction: { x: number; y: number }
-): boolean => {
-  const { x, y } = direction;
-  let count = 1;
-
-  // Check forward direction
-  for (let i = 1; i < winLength; i++) {
-    const newRow = rowIndex + i * y;
-    const newCol = colIndex + i * x;
-    if (tileStatuses[newRow]?.[newCol] === tileStatus) {
-      count++;
-    } else {
-      break;
-    }
-  }
-
-  // Check backward direction
-  for (let i = 1; i < winLength; i++) {
-    const newRow = rowIndex - i * y;
-    const newCol = colIndex - i * x;
-    if (tileStatuses[newRow]?.[newCol] === tileStatus) {
-      count++;
-    } else {
-      break;
-    }
-  }
-
-  return count >= winLength;
+  tileStatus: TileStatus
+): Position[] => {
+  const position = { rowIndex, colIndex };
+  const tiles = directions.flatMap(({ x, y }) => {
+    const line = [
+      ...collectLine(tileStatuses, position, tileStatus, y, x),
+      ...collectLine(tileStatuses, position, tileStatus, -y, -x),
+    ];
+    return line.length + 1 >= winLength ? line : [];
+  });
+  return tiles.length === 0 ? [] : [position, ...tiles];
 };
 
 /**
@@ -77,11 +79,8 @@ export const checkWin = (
   rowIndex: number,
   colIndex: number,
   tileStatus: TileStatus
-): boolean => {
-  return directions.some((direction) =>
-    checkDirection(tileStatuses, rowIndex, colIndex, tileStatus, direction)
-  );
-};
+): boolean =>
+  findWinningTiles(tileStatuses, rowIndex, colIndex, tileStatus).length > 0;
 
 /**
  * Judges the game result after a stone has been placed.
