@@ -1,7 +1,7 @@
-import { boardLength, winLength } from "../constants/gameConstants";
-import type { Position } from "../types/position";
-import { TileStatus } from "../types/tileStatus";
-import { directions, isNotEmpty } from "./gameLogics";
+import { isNotEmpty } from "./board";
+import { boardLength, winLength } from "./constants";
+import { directions } from "./rules";
+import { type Position, TileStatus } from "./types";
 
 /**
  * Counts the consecutive stones next to a tile and checks whether the line can still be extended.
