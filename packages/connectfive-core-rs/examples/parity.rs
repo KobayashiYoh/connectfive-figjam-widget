@@ -8,7 +8,8 @@ use std::fmt::Write as _;
 use std::io::{self, BufRead, BufWriter, Write};
 
 use connectfive_core::{
-    BOARD_LENGTH, Board, Position, Stone, TileStatus, check_win, judge_game_result, select_cpu_move,
+    BOARD_LENGTH, Board, Position, Stone, TileStatus, check_win, find_winning_tiles,
+    judge_game_result, select_cpu_move,
 };
 
 fn to_tile(symbol: u8) -> Result<TileStatus, String> {
@@ -60,6 +61,24 @@ fn describe(board: &Board, result: &str) -> Result<String, Box<dyn Error>> {
                 + 2 * u8::from(check_win(board, position, Stone::Black))
                 + 4 * u8::from(check_win(board, position, Stone::White));
             write!(output, "{flags}")?;
+        }
+    }
+    for stone in [Stone::Black, Stone::White] {
+        write!(output, " ")?;
+        for row_index in 0..BOARD_LENGTH {
+            for col_index in 0..BOARD_LENGTH {
+                let position = Position {
+                    row_index,
+                    col_index,
+                };
+                let tiles = find_winning_tiles(board, position, stone);
+                for tile in &tiles {
+                    write!(output, "{},{};", tile.row_index, tile.col_index)?;
+                }
+                if !tiles.is_empty() {
+                    write!(output, "/")?;
+                }
+            }
         }
     }
     for stone in [Stone::Black, Stone::White] {

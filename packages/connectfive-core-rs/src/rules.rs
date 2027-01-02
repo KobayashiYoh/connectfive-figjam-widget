@@ -1,3 +1,5 @@
+use std::iter;
+
 use crate::{Board, GameResult, Position, Stone, TileStatus, WIN_LENGTH};
 
 /// Row and column steps: horizontal, vertical, and the two diagonals.
@@ -53,6 +55,29 @@ pub fn check_win(board: &Board, position: Position, stone: Stone) -> bool {
         let backward = scan_line(board, position, stone, (-row_step, -col_step));
         forward.stone_count + backward.stone_count + 1 >= WIN_LENGTH
     })
+}
+
+/// Finds the tiles of every line of five or more through the position, starting with the position itself.
+/// Returns an empty list if there is no such line.
+pub fn find_winning_tiles(board: &Board, position: Position, stone: Stone) -> Vec<Position> {
+    let mut tiles = Vec::new();
+    for (row_step, col_step) in DIRECTIONS {
+        let steps = [(row_step, col_step), (-row_step, -col_step)];
+        let counts = steps.map(|step| scan_line(board, position, stone, step).stone_count);
+        if counts.iter().sum::<usize>() + 1 < WIN_LENGTH {
+            continue;
+        }
+        if tiles.is_empty() {
+            tiles.push(position);
+        }
+        for ((row_step, col_step), count) in steps.into_iter().zip(counts) {
+            let line = iter::successors(position.offset(row_step, col_step), |tile| {
+                tile.offset(row_step, col_step)
+            });
+            tiles.extend(line.take(count));
+        }
+    }
+    tiles
 }
 
 /// Judges the game after `stone` has been placed at `position`.

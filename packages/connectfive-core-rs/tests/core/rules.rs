@@ -1,5 +1,6 @@
 use connectfive_core::{
-    Board, GameResult, Stone, TileStatus, check_win, current_turn_stone, judge_game_result,
+    Board, GameResult, Stone, TileStatus, check_win, current_turn_stone, find_winning_tiles,
+    judge_game_result,
 };
 
 use crate::helpers::{
@@ -114,6 +115,44 @@ fn does_not_add_up_stones_in_different_directions() {
     assert!(!check_win(&board, at((8, 8)), Stone::Black));
 }
 
+fn find_cells(board: &Board, cell: Cell) -> Vec<Cell> {
+    let mut cells: Vec<Cell> = find_winning_tiles(board, at(cell), Stone::Black)
+        .iter()
+        .map(|tile| (tile.row_index, tile.col_index))
+        .collect();
+    cells.sort();
+    cells
+}
+
+#[test]
+fn finds_the_whole_winning_line_from_any_of_its_stones() {
+    for (name, start, step) in DIRECTIONS {
+        let mut cells = line(start, step, 6);
+        let board = create_board(&[(Stone::Black, &cells), (Stone::Black, &[(1, 1), (15, 1)])]);
+        cells.sort();
+        for &cell in &cells {
+            assert_eq!(find_cells(&board, cell), cells, "{name} {cell:?}");
+        }
+    }
+}
+
+#[test]
+fn finds_both_lines_when_one_stone_completes_two() {
+    let mut cells = line((8, 4), (0, 1), 5);
+    cells.extend(line((9, 8), (1, 0), 4));
+    let board = create_board(&[(Stone::Black, &cells)]);
+    cells.sort();
+
+    assert_eq!(find_cells(&board, (8, 8)), cells);
+}
+
+#[test]
+fn finds_no_winning_tiles_with_four_in_a_row() {
+    let board = create_board(&[(Stone::Black, &line((8, 4), (0, 1), 4))]);
+
+    assert_eq!(find_cells(&board, (8, 4)), []);
+}
+
 #[test]
 fn does_not_panic_outside_the_board() {
     let boards = [
@@ -123,6 +162,7 @@ fn does_not_panic_outside_the_board() {
     for board in boards {
         for cell in [(0, 0), (16, 16), (17, 17), (usize::MAX, usize::MAX)] {
             assert!(!check_win(&board, at(cell), Stone::Black));
+            assert_eq!(find_cells(&board, cell), []);
             assert_eq!(
                 judge_game_result(&board, at(cell), Stone::Black),
                 GameResult::Playing

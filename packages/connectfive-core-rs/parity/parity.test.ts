@@ -4,6 +4,7 @@ import {
   areAllTilesFilled,
   checkWin,
   currentTurnStatus,
+  findWinningTiles,
   hasAnyStone,
   initializeTileStatuses,
   isNotEmpty,
@@ -49,6 +50,19 @@ const describeBoard = (board: Board, result: string): string => {
         4 * Number(checkWin(board, rowIndex, colIndex, White))
     )
   );
+  const winningTiles = [Black, White].map((stone) =>
+    board
+      .flatMap((row, rowIndex) =>
+        row.map((_, colIndex) => {
+          const tiles = findWinningTiles(board, rowIndex, colIndex, stone);
+          return (
+            tiles.map((tile) => `${tile.rowIndex},${tile.colIndex};`).join("") +
+            (tiles.length > 0 ? "/" : "")
+          );
+        })
+      )
+      .join("")
+  );
   const moves = [Black, White].map((stone) => {
     const move = selectCpuMove(board, stone);
     return move === null ? "null" : `${move.rowIndex},${move.colIndex}`;
@@ -59,6 +73,7 @@ const describeBoard = (board: Board, result: string): string => {
     hasAnyStone(board),
     areAllTilesFilled(board),
     flags.join(""),
+    ...winningTiles,
     ...moves,
   ].join(" ");
 };
