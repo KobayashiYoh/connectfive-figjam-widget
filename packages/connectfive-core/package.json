@@ -9,6 +9,11 @@
     ".": "./src/index.ts"
   },
   "scripts": {
+    "test": "vitest",
+    "test:run": "vitest run",
     "type-check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
   }
 }
