@@ -1,10 +1,14 @@
 {
+  "workspaces": [
+    "packages/*"
+  ],
   "engines": {
     "node": ">=22"
   },
   "dependencies": {
     "@create-figma-plugin/ui": "^4.0.3",
     "@create-figma-plugin/utilities": "^4.0.3",
+    "connectfive-core": "file:packages/connectfive-core",
     "preact": "^10.29.8"
   },
   "devDependencies": {
@@ -12,11 +16,14 @@
     "@create-figma-plugin/tsconfig": "^4.0.3",
     "@figma/plugin-typings": "1.143.0",
     "@figma/widget-typings": "1.13.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   },
   "scripts": {
     "build": "build-figma-plugin --typecheck --minify",
-    "watch": "build-figma-plugin --typecheck --watch"
+    "watch": "build-figma-plugin --typecheck --watch",
+    "test": "vitest",
+    "test:run": "vitest run && npm run test:run --workspaces"
   },
   "figma-plugin": {
     "editorType": [
@@ -25,8 +32,9 @@
     "containsWidget": true,
     "id": "1410322967944300600",
     "documentAccess": "dynamic-page",
+    "permissions": ["currentuser"],
     "networkAccess": {
-      "allowedDomains": ["none"]
+      "allowedDomains": ["https://s3-alpha.figma.com/profile/"]
     },
     "name": "Connectfive",
     "main": "src/main.tsx"

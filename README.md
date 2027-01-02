@@ -1,7 +1,19 @@
-# Connectfive FigJam Widget
+<img width="100%" alt="Connect Five, Gomoku. Black and white stones on a wooden board" src="assets/screenshots/cover.jpg">
+
+# <img width="64" align="center" alt="Icon: five black stones in a diagonal row" src="assets/screenshots/icon.png"> Connectfive FigJam Widget
 This is FigJam Widget of Connect Five as published on Figma Community.
 
-<img width="908" alt="スクリーンショット 2024-09-19 21 38 39" src="https://github.com/user-attachments/assets/ae38db2d-f76d-4015-a7c8-78a317dfc80f">
+<img width="100%" alt="Get five in a row to win. The name plates show both players and whose turn it is" src="assets/screenshots/screenshot-1-playing.jpg">
+
+<table>
+  <tr>
+    <td width="50%"><img width="100%" alt="Take a seat and wait for a friend. One player is seated and the other seat is empty" src="assets/screenshots/screenshot-2-seats.jpg"></td>
+    <td width="50%"><img width="100%" alt="Play against the CPU. The CPU is choosing its move" src="assets/screenshots/screenshot-3-cpu.jpg"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img width="100%" alt="The winning five are marked. The winning stones are circled, with the name of the winner below the board" src="assets/screenshots/screenshot-4-result.jpg"></td>
+  </tr>
+</table>
 
 ## URL
 https://www.figma.com/community/widget/1410322967944300600
@@ -29,6 +41,16 @@ To watch for code changes and rebuild the widget automatically:
 
 ```
 $ npm run watch
+```
+
+### Change the background
+
+`src/images/game-room.jpg` holds the tatami, the board, the cushions and the bowls as one image, because shadows and complex SVGs are slow in FigJam. Edit `assets/game-room.svg` and export it as a JPEG 1500 px wide.
+
+### Run the tests
+
+```
+$ npm run test:run
 ```
 
 ### Install the widget
