@@ -1,7 +1,11 @@
 # Connectfive FigJam Widget
 This is FigJam Widget of Connect Five as published on Figma Community.
 
-<img width="908" alt="スクリーンショット 2024-09-19 21 38 39" src="https://github.com/user-attachments/assets/ae38db2d-f76d-4015-a7c8-78a317dfc80f">
+<img width="900" alt="A game on a wooden board. The name plates show both players and whose turn it is" src="assets/screenshots/playing.jpg">
+
+| Before the game | Playing the CPU | Result |
+| --- | --- | --- |
+| <img width="290" alt="One player is seated and the other seat is empty" src="assets/screenshots/seats.jpg"> | <img width="290" alt="The CPU is choosing its move" src="assets/screenshots/cpu.jpg"> | <img width="290" alt="The winning five stones are circled, with the name of the winner below the board" src="assets/screenshots/result.jpg"> |
 
 ## URL
 https://www.figma.com/community/widget/1410322967944300600
