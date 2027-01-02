@@ -10,6 +10,7 @@ interface StoneProps {
 export const Stone = ({ isBlack }: StoneProps) => {
   return (
     <Rectangle
+      name={isBlack ? "stone-black" : "stone-white"}
       width={32}
       height={32}
       fill={{

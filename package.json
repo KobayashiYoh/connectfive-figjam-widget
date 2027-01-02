@@ -16,13 +16,14 @@
     "@create-figma-plugin/tsconfig": "^4.0.3",
     "@figma/plugin-typings": "1.143.0",
     "@figma/widget-typings": "1.13.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   },
   "scripts": {
     "build": "build-figma-plugin --typecheck --minify",
     "watch": "build-figma-plugin --typecheck --watch",
-    "test": "npm run test --workspaces",
-    "test:run": "npm run test:run --workspaces"
+    "test": "vitest",
+    "test:run": "vitest run && npm run test:run --workspaces"
   },
   "figma-plugin": {
     "editorType": [

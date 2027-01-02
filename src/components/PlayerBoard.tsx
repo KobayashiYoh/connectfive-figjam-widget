@@ -20,6 +20,7 @@ export const PlayerBoard = ({
 }: PlayerBoardProps) => {
   return (
     <AutoLayout
+      name={isBlack ? "player-black" : "player-white"}
       direction="vertical"
       horizontalAlignItems="center"
       verticalAlignItems="center"

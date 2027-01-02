@@ -66,7 +66,12 @@ const Tile = ({
   const horizontalLineX = isLeftEdge ? tileSize / 2 : 0;
 
   return (
-    <Frame width={tileSize} height={tileSize} onClick={handleClick}>
+    <Frame
+      name={`tile-${rowIndex}-${colIndex}`}
+      width={tileSize}
+      height={tileSize}
+      onClick={handleClick}
+    >
       <Rectangle
         width={lineWidth}
         height={verticalLineHeight}
