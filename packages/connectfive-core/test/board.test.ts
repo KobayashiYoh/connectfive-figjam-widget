@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   areAllTilesFilled,
+  hasAnyStone,
   initializeTileStatuses,
   isNotEmpty,
   placeStone,
@@ -58,6 +59,19 @@ describe("placeStone", () => {
     placeStone(board, 3, 7, Black);
 
     expect(board).toEqual(initializeTileStatuses());
+  });
+});
+
+describe("hasAnyStone", () => {
+  it("is false for a new board, which has only walls and empty tiles", () => {
+    expect(hasAnyStone(initializeTileStatuses())).toBe(false);
+  });
+
+  it.each([Black, White])("is true with a single %s stone", (stone) => {
+    const board = initializeTileStatuses();
+    board[15][15] = stone;
+
+    expect(hasAnyStone(board)).toBe(true);
   });
 });
 
