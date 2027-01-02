@@ -2,6 +2,13 @@ import { boardLength, winLength } from "../constants/gameConstants";
 import type { GameResult } from "../types/gameResult";
 import { TileStatus } from "../types/tileStatus";
 
+export const directions = [
+  { x: 1, y: 0 }, // Horizontal
+  { x: 0, y: 1 }, // Vertical
+  { x: 1, y: 1 }, // Diagonal (top-left to bottom-right)
+  { x: 1, y: -1 }, // Diagonal (top-right to bottom-left)
+];
+
 /**
  * Creates the initial state of the board.
  * Surrounds the board with `TileStatus.Wall` and fills the rest with `TileStatus.Empty`.
@@ -45,6 +52,19 @@ export const currentTurnStatus = (isBlackTurn: boolean): TileStatus =>
  */
 export const isNotEmpty = (status: TileStatus): boolean =>
   status !== TileStatus.Empty;
+
+/**
+ * Checks if any stone has been placed.
+ *
+ * @param statuses - 2D array representing the board's tile statuses
+ * @returns `true` if at least one stone is on the board
+ */
+export const hasAnyStone = (statuses: TileStatus[][]): boolean =>
+  statuses.some((row) =>
+    row.some(
+      (status) => status === TileStatus.Black || status === TileStatus.White
+    )
+  );
 
 /**
  * Determines if all tiles are filled.
@@ -115,13 +135,6 @@ export const checkWin = (
   colIndex: number,
   tileStatus: TileStatus
 ): boolean => {
-  const directions = [
-    { x: 1, y: 0 }, // Horizontal
-    { x: 0, y: 1 }, // Vertical
-    { x: 1, y: 1 }, // Diagonal (top-left to bottom-right)
-    { x: 1, y: -1 }, // Diagonal (top-right to bottom-left)
-  ];
-
   return directions.some((direction) =>
     checkDirection(tileStatuses, rowIndex, colIndex, tileStatus, direction)
   );

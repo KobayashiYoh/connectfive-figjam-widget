@@ -2,13 +2,21 @@ const { widget } = figma;
 const { useSyncedState } = widget;
 import {
   currentTurnStatus,
+  type GameMode,
+  hasAnyStone,
   initializeTileStatuses,
   isNotEmpty,
   judgeGameResult,
   placeStone,
+  selectCpuMove,
+  type TileStatus,
 } from "connectfive-core";
 
 export const useGame = () => {
+  const [gameMode, setGameMode] = useSyncedState<GameMode>(
+    "gameMode",
+    "two-player"
+  );
   const [tileStatuses, setTileStatuses] = useSyncedState(
     "tileStatuses",
     initializeTileStatuses
@@ -24,9 +32,7 @@ export const useGame = () => {
     ""
   );
 
-  const switchTurn = () => {
-    setIsBlackTurn(!isBlackTurn);
-  };
+  const isGameStarted = hasAnyStone(tileStatuses);
 
   const resetGame = () => {
     setTileStatuses(initializeTileStatuses);
@@ -36,18 +42,15 @@ export const useGame = () => {
     setWhiteResultText("");
   };
 
-  const handleTileClick = (rowIndex: number, colIndex: number) => {
-    if (isGameOver) {
-      return;
-    }
-
-    if (isNotEmpty(tileStatuses[rowIndex][colIndex])) {
-      return;
-    }
-
-    const tileStatus = currentTurnStatus(isBlackTurn);
+  const playStone = (
+    currentTileStatuses: TileStatus[][],
+    rowIndex: number,
+    colIndex: number,
+    isBlack: boolean
+  ) => {
+    const tileStatus = currentTurnStatus(isBlack);
     const newTileStatuses = placeStone(
-      tileStatuses,
+      currentTileStatuses,
       rowIndex,
       colIndex,
       tileStatus
@@ -61,19 +64,53 @@ export const useGame = () => {
       tileStatus
     );
     if (gameResult === "win") {
-      setBlackResultText(`${isBlackTurn ? "Winner!" : "loser…"}`);
-      setWhiteResultText(`${isBlackTurn ? "loser…" : "Winner!"}`);
+      setBlackResultText(`${isBlack ? "Winner!" : "loser…"}`);
+      setWhiteResultText(`${isBlack ? "loser…" : "Winner!"}`);
       setIsGameOver(true);
     } else if (gameResult === "draw") {
       setBlackResultText("draw");
       setWhiteResultText("draw");
       setIsGameOver(true);
     } else {
-      switchTurn();
+      setIsBlackTurn(!isBlack);
     }
+
+    return { newTileStatuses, gameResult };
+  };
+
+  const handleTileClick = (rowIndex: number, colIndex: number) => {
+    if (isGameOver) {
+      return;
+    }
+
+    if (isNotEmpty(tileStatuses[rowIndex][colIndex])) {
+      return;
+    }
+
+    const { newTileStatuses, gameResult } = playStone(
+      tileStatuses,
+      rowIndex,
+      colIndex,
+      isBlackTurn
+    );
+    if (gameMode !== "cpu" || gameResult !== "playing") {
+      return;
+    }
+
+    const isCpuBlack = !isBlackTurn;
+    const cpuMove = selectCpuMove(
+      newTileStatuses,
+      currentTurnStatus(isCpuBlack)
+    );
+    if (cpuMove === null) {
+      return;
+    }
+    playStone(newTileStatuses, cpuMove.rowIndex, cpuMove.colIndex, isCpuBlack);
   };
 
   return {
+    gameMode,
+    isGameStarted,
     tileStatuses,
     blackResultText,
     whiteResultText,
@@ -81,5 +118,6 @@ export const useGame = () => {
     isGameOver,
     handleTileClick,
     resetGame,
+    setGameMode,
   };
 };
