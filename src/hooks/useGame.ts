@@ -1,123 +1,191 @@
+import {
+  initializeTileStatuses,
+  selectCpuMove,
+  TileStatus,
+} from "connectfive-core";
+import {
+  createGame,
+  createRevision,
+  fromPublishedGame,
+  type Game,
+  playMove,
+  type StoneStatus,
+} from "../game";
+import { createUserSeat, isSeatOf, type Seat } from "../seat";
+
 const { widget } = figma;
 const { useSyncedState } = widget;
-import {
-  currentTurnStatus,
-  type GameMode,
-  hasAnyStone,
-  initializeTileStatuses,
-  isNotEmpty,
-  judgeGameResult,
-  placeStone,
-  selectCpuMove,
-  type TileStatus,
-} from "connectfive-core";
 
-export const useGame = () => {
-  const [gameMode, setGameMode] = useSyncedState<GameMode>(
-    "gameMode",
-    "two-player"
-  );
-  const [tileStatuses, setTileStatuses] = useSyncedState(
+const CPU_MOVE_DELAY_MS = 800;
+const CPU_SEAT: Seat = { type: "Cpu" };
+
+type Seats = Record<StoneStatus, Seat | null>;
+
+const useSavedGame = () => {
+  const [tileStatuses] = useSyncedState<TileStatus[][]>(
     "tileStatuses",
     initializeTileStatuses
   );
-  const [isBlackTurn, setIsBlackTurn] = useSyncedState("isBlackTurn", true);
-  const [isGameOver, setIsGameOver] = useSyncedState("isGameOver", false);
-  const [blackResultText, setBlackResultText] = useSyncedState(
-    "blackResultText",
-    ""
+  const [isBlackTurn] = useSyncedState("isBlackTurn", true);
+  const [isGameOver] = useSyncedState("isGameOver", false);
+
+  return useSyncedState<Game>("game", () =>
+    fromPublishedGame({ tileStatuses, isBlackTurn, isGameOver })
   );
-  const [whiteResultText, setWhiteResultText] = useSyncedState(
-    "whiteResultText",
-    ""
+};
+
+export const useGame = () => {
+  const [game, setGame] = useSavedGame();
+  // Each seat has its own key so that two people can sit down at the same time.
+  const [blackSeat, setBlackSeat] = useSyncedState<Seat | null>(
+    "blackSeat",
+    null
+  );
+  const [whiteSeat, setWhiteSeat] = useSyncedState<Seat | null>(
+    "whiteSeat",
+    null
+  );
+  const [seatToFree, setSeatToFree] = useSyncedState<StoneStatus | null>(
+    "seatToFree",
+    null
   );
 
-  const isGameStarted = hasAnyStone(tileStatuses);
+  const seats: Seats = {
+    [TileStatus.Black]: blackSeat,
+    [TileStatus.White]: whiteSeat,
+  };
+  const setSeat = {
+    [TileStatus.Black]: setBlackSeat,
+    [TileStatus.White]: setWhiteSeat,
+  };
+  const isPlaying =
+    blackSeat !== null && whiteSeat !== null && game.turn !== null;
 
-  const resetGame = () => {
-    setTileStatuses(initializeTileStatuses);
-    setIsBlackTurn(true);
-    setIsGameOver(false);
-    setBlackResultText("");
-    setWhiteResultText("");
+  // Ignore a move if the game has changed since the move was decided.
+  const commitMove = (previousGame: Game, nextGame: Game) => {
+    setGame((currentGame) =>
+      currentGame.revision === previousGame.revision ? nextGame : currentGame
+    );
   };
 
-  const playStone = (
-    currentTileStatuses: TileStatus[][],
-    rowIndex: number,
-    colIndex: number,
-    isBlack: boolean
-  ) => {
-    const tileStatus = currentTurnStatus(isBlack);
-    const newTileStatuses = placeStone(
-      currentTileStatuses,
-      rowIndex,
-      colIndex,
-      tileStatus
-    );
-    setTileStatuses(newTileStatuses);
-
-    const gameResult = judgeGameResult(
-      newTileStatuses,
-      rowIndex,
-      colIndex,
-      tileStatus
-    );
-    if (gameResult === "win") {
-      setBlackResultText(`${isBlack ? "Winner!" : "loser…"}`);
-      setWhiteResultText(`${isBlack ? "loser…" : "Winner!"}`);
-      setIsGameOver(true);
-    } else if (gameResult === "draw") {
-      setBlackResultText("draw");
-      setWhiteResultText("draw");
-      setIsGameOver(true);
-    } else {
-      setIsBlackTurn(!isBlack);
+  const playCpuTurn = async (currentGame: Game, cpuStone: StoneStatus) => {
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, CPU_MOVE_DELAY_MS);
+    });
+    const move = selectCpuMove(currentGame.tileStatuses, cpuStone);
+    const nextGame =
+      move && playMove(currentGame, move.rowIndex, move.colIndex);
+    if (nextGame !== null) {
+      commitMove(currentGame, nextGame);
     }
-
-    return { newTileStatuses, gameResult };
   };
 
-  const handleTileClick = (rowIndex: number, colIndex: number) => {
-    if (isGameOver) {
-      return;
+  const playIfCpuTurn = async (currentGame: Game, currentSeats: Seats) => {
+    const { turn } = currentGame;
+    if (turn !== null && currentSeats[turn]?.type === "Cpu") {
+      await playCpuTurn(currentGame, turn);
     }
+  };
 
-    if (isNotEmpty(tileStatuses[rowIndex][colIndex])) {
-      return;
+  const takeSeats = async (newSeats: Partial<Record<StoneStatus, Seat>>) => {
+    for (const stone of [TileStatus.Black, TileStatus.White]) {
+      const newSeat = newSeats[stone];
+      if (newSeat !== undefined) {
+        setSeat[stone]((currentSeat) => currentSeat ?? newSeat);
+      }
     }
+    await playIfCpuTurn(game, { ...seats, ...newSeats });
+  };
 
-    const { newTileStatuses, gameResult } = playStone(
-      tileStatuses,
-      rowIndex,
-      colIndex,
-      isBlackTurn
-    );
-    if (gameMode !== "cpu" || gameResult !== "playing") {
-      return;
+  const getCurrentUser = (): User | null => {
+    if (figma.currentUser === null) {
+      figma.notify("Could not read your name. Please try again.");
     }
+    return figma.currentUser;
+  };
 
-    const isCpuBlack = !isBlackTurn;
-    const cpuMove = selectCpuMove(
-      newTileStatuses,
-      currentTurnStatus(isCpuBlack)
-    );
-    if (cpuMove === null) {
+  const handleSit = async (stone: StoneStatus) => {
+    const user = getCurrentUser();
+    if (user !== null) {
+      await takeSeats({ [stone]: createUserSeat(user) });
+    }
+  };
+
+  const handlePlayCpu = async () => {
+    if (blackSeat !== null) {
+      await takeSeats({ [TileStatus.White]: CPU_SEAT });
       return;
     }
-    playStone(newTileStatuses, cpuMove.rowIndex, cpuMove.colIndex, isCpuBlack);
+    if (whiteSeat !== null) {
+      await takeSeats({ [TileStatus.Black]: CPU_SEAT });
+      return;
+    }
+    const user = getCurrentUser();
+    if (user !== null) {
+      await takeSeats({
+        [TileStatus.Black]: createUserSeat(user),
+        [TileStatus.White]: CPU_SEAT,
+      });
+    }
+  };
+
+  const handleFreeSeat = () => {
+    if (seatToFree !== null) {
+      setSeat[seatToFree](null);
+      setSeatToFree(null);
+      setGame((currentGame) => ({
+        ...currentGame,
+        revision: createRevision(),
+      }));
+    }
+  };
+
+  const handleTileClick = async (rowIndex: number, colIndex: number) => {
+    if (game.turn === null) {
+      return;
+    }
+    const turnSeat = seats[game.turn];
+    if (turnSeat?.type === "Cpu") {
+      // Resume the CPU turn if the widget was closed before the CPU moved.
+      await playCpuTurn(game, game.turn);
+      return;
+    }
+    if (!isSeatOf(turnSeat, figma.currentUser)) {
+      return;
+    }
+    const nextGame = playMove(game, rowIndex, colIndex);
+    if (nextGame === null) {
+      return;
+    }
+    commitMove(game, nextGame);
+    await playIfCpuTurn(nextGame, seats);
+  };
+
+  const handleRematch = async () => {
+    const newGame = createGame();
+    setGame(newGame);
+    setSeatToFree(null);
+    await playIfCpuTurn(newGame, seats);
+  };
+
+  const handleChangeSeats = () => {
+    setGame(createGame());
+    setBlackSeat(null);
+    setWhiteSeat(null);
+    setSeatToFree(null);
   };
 
   return {
-    gameMode,
-    isGameStarted,
-    tileStatuses,
-    blackResultText,
-    whiteResultText,
-    isBlackTurn,
-    isGameOver,
+    game,
+    seats,
+    isPlaying,
+    seatToFree,
+    setSeatToFree,
+    handleSit,
+    handlePlayCpu,
+    handleFreeSeat,
     handleTileClick,
-    resetGame,
-    setGameMode,
+    handleRematch,
+    handleChangeSeats,
   };
 };
