@@ -1,31 +1,6 @@
-import { boardLength, winLength } from "../constants/gameConstants";
-import { TileStatus } from "../types/tileStatus";
-
-/**
- * Creates the initial state of the board.
- * Surrounds the board with `TileStatus.Wall` and fills the rest with `TileStatus.Empty`.
- *
- * @returns Initial state of the board represented as a 2D array
- */
-export const initializeTileStatuses = (): TileStatus[][] => {
-  return Array(boardLength)
-    .fill(null)
-    .map((_, rowIndex) =>
-      Array(boardLength)
-        .fill(null)
-        .map((_, colIndex) => {
-          const isWallIndex =
-            rowIndex === 0 ||
-            rowIndex === boardLength - 1 ||
-            colIndex === 0 ||
-            colIndex === boardLength - 1;
-          if (isWallIndex) {
-            return TileStatus.Wall;
-          }
-          return TileStatus.Empty;
-        })
-    );
-};
+import { areAllTilesFilled } from "./board";
+import { winLength } from "./constants";
+import { type GameResult, TileStatus } from "./types";
 
 /**
  * Gets the status of the current turn.
@@ -35,24 +10,6 @@ export const initializeTileStatuses = (): TileStatus[][] => {
  */
 export const currentTurnStatus = (isBlackTurn: boolean): TileStatus =>
   isBlackTurn ? TileStatus.Black : TileStatus.White;
-
-/**
- * Checks if a tile's status is not empty.
- *
- * @param status - The status of the tile to check
- * @returns `true` if the status is not empty
- */
-export const isNotEmpty = (status: TileStatus): boolean =>
-  status !== TileStatus.Empty;
-
-/**
- * Determines if all tiles are filled.
- *
- * @param statuses - 2D array representing the board's tile statuses
- * @returns `true` if all tiles are filled, `false` otherwise
- */
-export const areAllTilesFilled = (statuses: TileStatus[][]): boolean =>
-  statuses.every((row) => row.every((status) => isNotEmpty(status)));
 
 /**
  * Checks if there is a consecutive sequence of the same tile in the specified direction.
@@ -124,4 +81,28 @@ export const checkWin = (
   return directions.some((direction) =>
     checkDirection(tileStatuses, rowIndex, colIndex, tileStatus, direction)
   );
+};
+
+/**
+ * Judges the game result after a stone has been placed.
+ *
+ * @param tileStatuses - Board after the stone has been placed
+ * @param rowIndex - Row index of the placed stone
+ * @param colIndex - Column index of the placed stone
+ * @param tileStatus - The placed stone (black or white)
+ * @returns `"win"` if the player who placed the stone has won
+ */
+export const judgeGameResult = (
+  tileStatuses: TileStatus[][],
+  rowIndex: number,
+  colIndex: number,
+  tileStatus: TileStatus
+): GameResult => {
+  if (checkWin(tileStatuses, rowIndex, colIndex, tileStatus)) {
+    return "win";
+  }
+  if (areAllTilesFilled(tileStatuses)) {
+    return "draw";
+  }
+  return "playing";
 };

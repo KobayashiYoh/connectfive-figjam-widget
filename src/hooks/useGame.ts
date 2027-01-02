@@ -1,13 +1,12 @@
 const { widget } = figma;
 const { useSyncedState } = widget;
-import { TileStatus } from "../types/tileStatus";
 import {
-  areAllTilesFilled,
-  checkWin,
   currentTurnStatus,
   initializeTileStatuses,
   isNotEmpty,
-} from "../utils/gameLogics";
+  judgeGameResult,
+  placeStone,
+} from "connectfive-core";
 
 export const useGame = () => {
   const [tileStatuses, setTileStatuses] = useSyncedState(
@@ -42,21 +41,30 @@ export const useGame = () => {
       return;
     }
 
-    const selectedStatus: TileStatus = tileStatuses[rowIndex][colIndex];
-    if (isNotEmpty(selectedStatus)) {
+    if (isNotEmpty(tileStatuses[rowIndex][colIndex])) {
       return;
     }
 
-    const newTileStatuses = tileStatuses.map((row) => [...row]);
-    newTileStatuses[rowIndex][colIndex] = currentTurnStatus(isBlackTurn);
+    const tileStatus = currentTurnStatus(isBlackTurn);
+    const newTileStatuses = placeStone(
+      tileStatuses,
+      rowIndex,
+      colIndex,
+      tileStatus
+    );
     setTileStatuses(newTileStatuses);
 
-    const tileStatus = currentTurnStatus(isBlackTurn);
-    if (checkWin(newTileStatuses, rowIndex, colIndex, tileStatus)) {
+    const gameResult = judgeGameResult(
+      newTileStatuses,
+      rowIndex,
+      colIndex,
+      tileStatus
+    );
+    if (gameResult === "win") {
       setBlackResultText(`${isBlackTurn ? "Winner!" : "loser…"}`);
       setWhiteResultText(`${isBlackTurn ? "loser…" : "Winner!"}`);
       setIsGameOver(true);
-    } else if (areAllTilesFilled(newTileStatuses)) {
+    } else if (gameResult === "draw") {
       setBlackResultText("draw");
       setWhiteResultText("draw");
       setIsGameOver(true);

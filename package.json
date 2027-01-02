@@ -1,10 +1,14 @@
 {
+  "workspaces": [
+    "packages/*"
+  ],
   "engines": {
     "node": ">=22"
   },
   "dependencies": {
     "@create-figma-plugin/ui": "^4.0.3",
     "@create-figma-plugin/utilities": "^4.0.3",
+    "connectfive-core": "file:packages/connectfive-core",
     "preact": "^10.29.8"
   },
   "devDependencies": {
@@ -16,7 +20,9 @@
   },
   "scripts": {
     "build": "build-figma-plugin --typecheck --minify",
-    "watch": "build-figma-plugin --typecheck --watch"
+    "watch": "build-figma-plugin --typecheck --watch",
+    "test": "npm run test --workspaces",
+    "test:run": "npm run test:run --workspaces"
   },
   "figma-plugin": {
     "editorType": [
