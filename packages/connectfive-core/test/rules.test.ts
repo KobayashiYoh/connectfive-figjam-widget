@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   checkWin,
   currentTurnStatus,
+  findWinningTiles,
   initializeTileStatuses,
   judgeGameResult,
   TileStatus,
@@ -105,6 +106,37 @@ describe("checkWin", () => {
     ]);
 
     expect(checkWin(board, 8, 8, Black)).toBe(false);
+  });
+});
+
+describe("findWinningTiles", () => {
+  const find = (board: TileStatus[][], [row, col]: Cell) =>
+    findWinningTiles(board, row, col, Black)
+      .map(({ rowIndex, colIndex }) => `${rowIndex}-${colIndex}`)
+      .sort();
+  const toNames = (cells: Cell[]) => cells.map((cell) => cell.join("-")).sort();
+
+  it.each(directions)("finds the whole %s line", (_, start, step) => {
+    const cells = line(start, step, 6);
+    const board = createBoard([Black, [...cells, [1, 1], [15, 1]]]);
+
+    cells.forEach((cell) => {
+      expect(find(board, cell)).toEqual(toNames(cells));
+    });
+  });
+
+  it("finds both lines when one stone completes two", () => {
+    const horizontal = line([8, 4], [0, 1], 5);
+    const vertical = line([9, 8], [1, 0], 4);
+    const board = createBoard([Black, [...horizontal, ...vertical]]);
+
+    expect(find(board, [8, 8])).toEqual(toNames([...horizontal, ...vertical]));
+  });
+
+  it("finds nothing with four in a row", () => {
+    const board = createBoard([Black, line([8, 4], [0, 1], 4)]);
+
+    expect(find(board, [8, 4])).toEqual([]);
   });
 });
 
