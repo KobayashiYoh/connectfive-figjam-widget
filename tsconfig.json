@@ -1,7 +1,12 @@
 {
   "extends": "@create-figma-plugin/tsconfig",
   "compilerOptions": {
-    "typeRoots": ["node_modules/@figma", "node_modules/@types"]
+    "typeRoots": ["node_modules/@figma", "node_modules/@types"],
+    "types": ["plugin-typings", "widget-typings"],
+    "jsx": "react",
+    "jsxFactory": "figma.widget.h",
+    "ignoreDeprecations": "6.0",
+    "skipLibCheck": true
   },
   "include": ["src/**/*.ts", "src/**/*.tsx"]
 }
