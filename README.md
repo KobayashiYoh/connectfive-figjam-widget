@@ -31,6 +31,12 @@ To watch for code changes and rebuild the widget automatically:
 $ npm run watch
 ```
 
+### Run the tests
+
+```
+$ npm run test:run
+```
+
 ### Install the widget
 
 1. In the Figma desktop app, open a FigJam document.
