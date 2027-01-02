@@ -34,7 +34,7 @@
     "documentAccess": "dynamic-page",
     "permissions": ["currentuser"],
     "networkAccess": {
-      "allowedDomains": ["none"]
+      "allowedDomains": ["https://s3-alpha.figma.com/profile/"]
     },
     "name": "Connectfive",
     "main": "src/main.tsx"
