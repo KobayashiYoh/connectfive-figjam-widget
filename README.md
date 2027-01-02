@@ -1,11 +1,19 @@
-# Connectfive FigJam Widget
+<img width="100%" alt="Connect Five, Gomoku. Black and white stones on a wooden board" src="assets/screenshots/cover.jpg">
+
+# <img width="64" align="center" alt="Icon: five black stones in a diagonal row" src="assets/screenshots/icon.png"> Connectfive FigJam Widget
 This is FigJam Widget of Connect Five as published on Figma Community.
 
-<img width="900" alt="A game on a wooden board. The name plates show both players and whose turn it is" src="assets/screenshots/playing.jpg">
+<img width="100%" alt="Get five in a row to win. The name plates show both players and whose turn it is" src="assets/screenshots/screenshot-1-playing.jpg">
 
-| Before the game | Playing the CPU | Result |
-| --- | --- | --- |
-| <img width="290" alt="One player is seated and the other seat is empty" src="assets/screenshots/seats.jpg"> | <img width="290" alt="The CPU is choosing its move" src="assets/screenshots/cpu.jpg"> | <img width="290" alt="The winning five stones are circled, with the name of the winner below the board" src="assets/screenshots/result.jpg"> |
+<table>
+  <tr>
+    <td width="50%"><img width="100%" alt="Take a seat and wait for a friend. One player is seated and the other seat is empty" src="assets/screenshots/screenshot-2-seats.jpg"></td>
+    <td width="50%"><img width="100%" alt="Play against the CPU. The CPU is choosing its move" src="assets/screenshots/screenshot-3-cpu.jpg"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img width="100%" alt="The winning five are marked. The winning stones are circled, with the name of the winner below the board" src="assets/screenshots/screenshot-4-result.jpg"></td>
+  </tr>
+</table>
 
 ## URL
 https://www.figma.com/community/widget/1410322967944300600
