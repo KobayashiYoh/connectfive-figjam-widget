@@ -23,7 +23,11 @@
       "figjam"
     ],
     "containsWidget": true,
-    "id": "connectfive",
+    "id": "1410322967944300600",
+    "documentAccess": "dynamic-page",
+    "networkAccess": {
+      "allowedDomains": ["none"]
+    },
     "name": "Connectfive",
     "main": "src/main.tsx"
   }
