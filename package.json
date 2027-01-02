@@ -1,10 +1,14 @@
 {
+  "workspaces": [
+    "packages/*"
+  ],
   "engines": {
     "node": ">=22"
   },
   "dependencies": {
     "@create-figma-plugin/ui": "^4.0.3",
     "@create-figma-plugin/utilities": "^4.0.3",
+    "connectfive-core": "file:packages/connectfive-core",
     "preact": "^10.29.8"
   },
   "devDependencies": {

@@ -1,6 +1,6 @@
 /** @jsx figma.widget.h */
 
-import { TileStatus } from "../types/tileStatus";
+import { TileStatus } from "connectfive-core";
 import { Stone } from "./Stone";
 
 const { widget } = figma;

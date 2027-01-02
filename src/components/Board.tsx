@@ -1,6 +1,6 @@
 /** @jsx figma.widget.h */
 
-import { boardLength } from "../constants/gameConstants";
+import { boardLength } from "connectfive-core";
 import { useGame } from "../hooks/useGame";
 import Tile from "./Tile";
 

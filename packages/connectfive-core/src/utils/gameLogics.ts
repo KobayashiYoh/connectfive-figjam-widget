@@ -1,4 +1,5 @@
 import { boardLength, winLength } from "../constants/gameConstants";
+import type { GameResult } from "../types/gameResult";
 import { TileStatus } from "../types/tileStatus";
 
 /**
@@ -124,4 +125,48 @@ export const checkWin = (
   return directions.some((direction) =>
     checkDirection(tileStatuses, rowIndex, colIndex, tileStatus, direction)
   );
+};
+
+/**
+ * Places a stone without mutating the given board.
+ *
+ * @param tileStatuses - 2D array representing the board's tile statuses
+ * @param rowIndex - Row index of the tile to place the stone on
+ * @param colIndex - Column index of the tile to place the stone on
+ * @param tileStatus - The stone to place (black or white)
+ * @returns New board with the stone placed
+ */
+export const placeStone = (
+  tileStatuses: TileStatus[][],
+  rowIndex: number,
+  colIndex: number,
+  tileStatus: TileStatus
+): TileStatus[][] => {
+  const newTileStatuses = tileStatuses.map((row) => [...row]);
+  newTileStatuses[rowIndex][colIndex] = tileStatus;
+  return newTileStatuses;
+};
+
+/**
+ * Judges the game result after a stone has been placed.
+ *
+ * @param tileStatuses - Board after the stone has been placed
+ * @param rowIndex - Row index of the placed stone
+ * @param colIndex - Column index of the placed stone
+ * @param tileStatus - The placed stone (black or white)
+ * @returns `"win"` if the player who placed the stone has won
+ */
+export const judgeGameResult = (
+  tileStatuses: TileStatus[][],
+  rowIndex: number,
+  colIndex: number,
+  tileStatus: TileStatus
+): GameResult => {
+  if (checkWin(tileStatuses, rowIndex, colIndex, tileStatus)) {
+    return "win";
+  }
+  if (areAllTilesFilled(tileStatuses)) {
+    return "draw";
+  }
+  return "playing";
 };
